@@ -1,6 +1,13 @@
+{{ config(materialized='incremental', unique_key='order_date') }}
+
 with orders as (
     select * from {{ ref('stg_orders') }}
     where order_status = 'delivered'
+
+    {% if is_incremental() %}
+    -- only reload recent days: the latest date already in this table, minus 3 days
+      and order_date >= (select max(order_date) - interval 3 day from {{ this }})
+    {% endif %}
 ),
 
 items as (
@@ -27,4 +34,3 @@ select
     sum(item_price) / count(distinct order_id) as avg_order_value
 from joined
 group by order_date
-order by order_date
