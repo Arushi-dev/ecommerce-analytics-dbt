@@ -10,3 +10,11 @@ models:
           - accepted_values:
               arguments:
                 values: ['No delivered orders', 'One-time', 'Repeat', 'Loyal']
+
+  - name: mart_daily_revenue
+    description: "One row per delivery-status order date with revenue totals"
+    columns:
+      - name: order_date
+        tests:
+          - unique
+          - not_null
